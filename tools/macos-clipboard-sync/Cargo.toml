@@ -1,0 +1,79 @@
+[package]
+name = "cyime-clipboard-sync"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.88"
+description = "CyIME 剪贴板同步 macOS 端（TLS 扫码配对与 v1 兼容）"
+license = "GPL-3.0-or-later"
+publish = false
+
+[[bin]]
+name = "cyime-clipboard-sync"
+path = "src/main.rs"
+
+[lib]
+name = "cyime_clipboard_sync"
+path = "src/lib.rs"
+
+[dependencies]
+tiny_http = "0.12"
+socket2 = "0.6"
+sha2 = "0.10"
+base64 = "0.22"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+getrandom = "0.2"
+libc = "0.2"
+# v2 的 TLS 与自签证书。纯 Rust 加一份 C（ring），两个平台都能编。
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = "0.13"
+
+# 平台相关的界面与剪贴板只在 macOS 上引入；协议层（lib）保持无平台依赖。
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-core-image = "0.3"
+objc2-core-foundation = "0.3"
+objc2-foundation = { version = "0.3", features = [
+    "NSString",
+    "NSArray",
+    "NSEnumerator",
+    "NSObject",
+    "NSNotification",
+    "NSGeometry",
+    "NSData",
+    "NSDictionary",
+    "NSDate",
+    "NSRunLoop",
+    "NSSet",
+    "NSError",
+    "NSURL",
+    "NSCoder",
+    "NSValue",
+    "NSRange",
+] }
+objc2-app-kit = { version = "0.3", features = [
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "NSAlert",
+    "NSApplication",
+    "NSButton",
+    "NSControl",
+    "NSImage",
+    "NSImageView",
+    "NSMenu",
+    "NSMenuItem",
+    "NSPasteboard",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSStatusBar",
+    "NSStatusItem",
+    "NSStatusBarButton",
+    "NSTextField",
+    "NSView",
+    "NSWindow",
+] }
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
